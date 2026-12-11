@@ -667,6 +667,16 @@ window.addEventListener('unhandledrejection',e=>console.error('[沖縄観光診�
 const ADMIN_CONFIG_KEY='okinawaCourseAdminConfigV1';
 const ADMIN_FIXED_PIN='リュウゼミ';
 const DEFAULT_CONFIG={questions:JSON.parse(JSON.stringify(BASE_QUESTIONS)),detailOptions:JSON.parse(JSON.stringify(DETAIL_OPTIONS)),types:JSON.parse(JSON.stringify(DIAGNOSIS_TYPES)),design:{title:'🌺 沖縄本島中部 カテゴリ別コース診断・ルートプランナー',subtitle:'全43スポットから回答に合わせて診断 ｜ 一問ずつ進むパーソナルコース提案',primary:'#1e4e5f',accent:'#2e8b9a',background:'#f4f8fa'}};
+// 保存データが旧版（11問など）の場合も、標準16問を必ず残して編集・保存する。
+function mergeQuestionsWithDefaults(savedQuestions){
+ const saved=Array.isArray(savedQuestions)?savedQuestions:[];
+ const byKey=new Map(saved.filter(q=>q&&q.key).map(q=>[q.key,q]));
+ const defaults=DEFAULT_CONFIG.questions;
+ const merged=defaults.map(q=>byKey.has(q.key)?{...clone(q),...clone(byKey.get(q.key))}:clone(q));
+ const defaultKeys=new Set(defaults.map(q=>q.key));
+ saved.filter(q=>q&&q.key&&!defaultKeys.has(q.key)).forEach(q=>merged.push(clone(q)));
+ return merged;
+}
 let adminDraft=null,adminTab='home',adminHistory=[],adminHistoryIndex=-1,adminFieldSnapshot=null,adminDirty=false,adminPointerDrag=null,adminPreviewIndex=0;
 const ADMIN_TAB_INFO={home:['ホーム','編集状況と管理メニュー'],questions:['質問・回答','質問文・回答候補を編集し、ドラッグで順番を変更できます。'],types:['診断タイプ','基本12タイプの名前・キャッチコピー・絵文字を編集します。'],design:['画面デザイン','アプリタイトル・説明文・テーマカラーを編集します。']};
 function clone(v){return JSON.parse(JSON.stringify(v));}
@@ -681,16 +691,10 @@ function loadAdminConfig(){
   const raw=localStorage.getItem(ADMIN_CONFIG_KEY);if(!raw)return;
   const c=JSON.parse(raw);
   if(Array.isArray(c.questions)){
-   // 旧版の保存データが11問など一部欠けていても、標準16問を復元する。
-   // 既存キーの編集内容は残し、未登録の標準質問だけ初期データから補完する。
-   const savedByKey=new Map(c.questions.filter(q=>q&&q.key).map(q=>[q.key,q]));
-   const defaults=DEFAULT_CONFIG.questions;
-   const merged=defaults.map(q=>savedByKey.has(q.key)?savedByKey.get(q.key):clone(q));
-   const defaultKeys=new Set(defaults.map(q=>q.key));
-   c.questions.filter(q=>q&&q.key&&!defaultKeys.has(q.key)).forEach(q=>merged.push(q));
-   BASE_QUESTIONS=merged;
-   if(c.questions.length!==merged.length){
-    console.info('[沖縄観光診断] 保存済み質問データを標準質問と照合し、不足分を復元しました。', {saved:c.questions.length, restored:merged.length});
+   const before=c.questions.length;
+   BASE_QUESTIONS=mergeQuestionsWithDefaults(c.questions);
+   if(before!==BASE_QUESTIONS.length){
+    console.info('[沖縄観光診断] 保存済み質問データを標準質問と照合し、不足分を復元しました。',{saved:before,restored:BASE_QUESTIONS.length});
    }
   }
   if(c.detailOptions)DETAIL_OPTIONS=c.detailOptions;
@@ -701,7 +705,8 @@ function loadAdminConfig(){
 function applyDesign(d){document.documentElement.style.setProperty('--primary',d.primary||'#1e4e5f');document.documentElement.style.setProperty('--accent',d.accent||'#2e8b9a');document.documentElement.style.setProperty('--bg',d.background||'#f4f8fa');document.getElementById('appTitle').textContent=d.title||DEFAULT_CONFIG.design.title;document.getElementById('appSubtitle').textContent=d.subtitle||DEFAULT_CONFIG.design.subtitle;}
 function openAdmin(){const entered=prompt('管理者パスワードを入力してください');if(entered===null)return;if(entered!==ADMIN_FIXED_PIN){alert('パスワードが違います。');return;}
  adminDraft={questions:clone(BASE_QUESTIONS),detailOptions:clone(DETAIL_OPTIONS),types:clone(DIAGNOSIS_TYPES),design:{...DEFAULT_CONFIG.design,title:document.getElementById('appTitle').textContent,subtitle:document.getElementById('appSubtitle').textContent}};
- const saved=localStorage.getItem(ADMIN_CONFIG_KEY);if(saved){try{const c=JSON.parse(saved);adminDraft={...adminDraft,...c};}catch(e){}}
+ const saved=localStorage.getItem(ADMIN_CONFIG_KEY);if(saved){try{const c=JSON.parse(saved);adminDraft={...adminDraft,...c};if(Array.isArray(c.questions))adminDraft.questions=mergeQuestionsWithDefaults(c.questions);}catch(e){console.warn('管理者設定の読み込みに失敗しました',e);}}
+ adminDraft.questions=mergeQuestionsWithDefaults(adminDraft.questions);
  adminHistory=[];adminHistoryIndex=-1;adminDirty=false;document.getElementById('adminStatus').textContent='変更はまだ保存されていません';document.getElementById('adminOverlay').style.display='block';renderAdminTab();updateAdminHistoryButtons();}
 function closeAdmin(){if(adminDirty&&!confirm('保存していない変更があります。閉じてもよろしいですか？'))return;document.getElementById('adminOverlay').style.display='none';}
 function field(label,value,attrs=''){return `<label class="admin-field"><span>${esc(label)}</span><input ${attrs} value="${esc(value??'')}"></label>`;}
@@ -749,7 +754,7 @@ function collectAdminFields(){if(!adminDraft)return;const root=document.getEleme
  root.querySelectorAll('[data-design]').forEach(el=>adminDraft.design[el.dataset.design]=el.value);
 }
 function wireAdminFieldHistory(){const root=document.getElementById('adminContent');root.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))adminFieldSnapshot=snapshotAdmin();});root.addEventListener('change',e=>{if(e.target.matches('input,textarea')){const before=adminFieldSnapshot;collectAdminFields();pushAdminHistory(before);setAdminDirty();adminFieldSnapshot=null;}});}
-function saveAdmin(){collectAdminFields();if(!confirm('現在の編集内容を保存しますか？'))return;BASE_QUESTIONS=clone(adminDraft.questions);DETAIL_OPTIONS=clone(adminDraft.detailOptions);DIAGNOSIS_TYPES=clone(adminDraft.types);applyDesign(adminDraft.design);localStorage.setItem(ADMIN_CONFIG_KEY,JSON.stringify(adminDraft));const valid=runBackgroundValidation('admin-save');adminDirty=false;document.getElementById('adminStatus').textContent='✓ 保存済み';alert(valid?'変更を保存しました。このブラウザでの診断に反映されます。':'変更を保存しましたが、データに問題が見つかりました。ブラウザの開発者コンソールに検証結果を記録しています。');startDiagnosis();}
+function saveAdmin(){collectAdminFields();adminDraft.questions=mergeQuestionsWithDefaults(adminDraft.questions);if(!confirm('現在の編集内容を保存しますか？'))return;BASE_QUESTIONS=clone(adminDraft.questions);DETAIL_OPTIONS=clone(adminDraft.detailOptions);DIAGNOSIS_TYPES=clone(adminDraft.types);applyDesign(adminDraft.design);localStorage.setItem(ADMIN_CONFIG_KEY,JSON.stringify(adminDraft));const valid=runBackgroundValidation('admin-save');adminDirty=false;document.getElementById('adminStatus').textContent='✓ 保存済み';alert(valid?'変更を保存しました。このブラウザでの診断に反映されます。':'変更を保存しましたが、データに問題が見つかりました。ブラウザの開発者コンソールに検証結果を記録しています。');startDiagnosis();}
 function renderAdminPreview(){const box=document.getElementById('adminPreviewContent'),q=adminDraft.questions[adminPreviewIndex];if(!q){box.innerHTML='<p>プレビューできる質問がありません。</p>';return;}let html=`<div class="admin-preview-question"><div class="admin-note">質問 ${adminPreviewIndex+1} / ${adminDraft.questions.length}</div><h3>${esc(q.title)}</h3><p class="admin-note">${esc(q.help||'')}</p>`;if(q.options?.length)q.options.forEach(o=>html+=`<div class="admin-preview-choice">${esc(o[1])}<div class="admin-note">${esc(o[2]||'')}</div></div>`);else html+='<p class="admin-note">回答は診断時に動的に表示されます。</p>';html+='</div><div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px"><button type="button" class="btn-sub" id="adminPreviewPrev" '+(adminPreviewIndex===0?'disabled':'')+'>← 前の質問</button><button type="button" class="btn-main" id="adminPreviewNext" '+(adminPreviewIndex===adminDraft.questions.length-1?'disabled':'')+'>次の質問 →</button></div>';box.innerHTML=html;document.getElementById('adminPreviewPrev')?.addEventListener('click',()=>{adminPreviewIndex=Math.max(0,adminPreviewIndex-1);renderAdminPreview();});document.getElementById('adminPreviewNext')?.addEventListener('click',()=>{adminPreviewIndex=Math.min(adminDraft.questions.length-1,adminPreviewIndex+1);renderAdminPreview();});}
 function previewAdmin(){collectAdminFields();adminPreviewIndex=0;renderAdminPreview();document.getElementById('adminPreview').style.display='block';}
 function restoreAdmin(){if(!confirm('編集内容を初期設定に戻しますか？'))return;const before=snapshotAdmin();localStorage.removeItem(ADMIN_CONFIG_KEY);BASE_QUESTIONS=clone(DEFAULT_CONFIG.questions);DETAIL_OPTIONS=clone(DEFAULT_CONFIG.detailOptions);DIAGNOSIS_TYPES=clone(DEFAULT_CONFIG.types);applyDesign(DEFAULT_CONFIG.design);adminDraft={questions:clone(BASE_QUESTIONS),detailOptions:clone(DETAIL_OPTIONS),types:clone(DIAGNOSIS_TYPES),design:clone(DEFAULT_CONFIG.design)};pushAdminHistory(before);setAdminDirty();renderAdminTab();startDiagnosis();alert('初期設定を読み込みました。保存する場合は「保存する」を押してください。');}
