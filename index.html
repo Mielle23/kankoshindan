@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沖縄本島中部 カテゴリ別コース診断・ルートプランナー</title>
+<style>
+  :root {
+    --primary: #1e4e5f;
+    --accent: #2e8b9a;
+    --accent-light: #eef6f8;
+    --bg: #f4f8fa;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #52606d;
+    --border: #d9e2ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    padding: 28px 32px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 15px rgba(30,78,95,0.18);
+  }
+  header h1 { margin: 0 0 8px; font-size: 1.6rem; }
+  header p { margin: 0; font-size: 0.95rem; opacity: 0.92; }
+
+  .panel {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+  }
+  .panel h2 { margin-top: 0; color: var(--primary); font-size: 1.25rem; border-bottom: 2px solid var(--accent-light); padding-bottom: 8px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  label { display: block; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; color: var(--primary); }
+  select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd2d9;
+    font-size: 0.98rem;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .btn-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-size: 1.02rem;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .btn-main { background: var(--primary); color: #fff; flex: 2; min-width: 220px; }
+  .btn-main:hover { background: #163b48; }
+  .btn-sub { background: #e4ebf0; color: var(--primary); flex: 1; min-width: 180px; }
+  .btn-sub:hover { background: #d5e0e8; }
+
+  .summary-box {
+    background: var(--accent-light);
+    border-left: 6px solid var(--accent);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+  }
+  .summary-box h3 { margin: 0 0 8px; font-size: 1.25rem; color: var(--primary); }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .badge {
+    background: #fff;
+    border: 1px solid #bcccdc;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: var(--primary);
+  }
+
+  .timeline { position: relative; padding-left: 28px; border-left: 3px solid var(--accent); margin: 24px 0; }
+  .stop-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .stop-card::before {
+    content: "";
+    position: absolute;
+    left: -35px;
+    top: 22px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .stop-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .stop-title { font-size: 1.12rem; font-weight: bold; color: var(--primary); }
+  .stop-meta { font-size: 0.88rem; color: var(--muted); background: #f0f4f8; padding: 4px 10px; border-radius: 6px; }
+  .move-info { font-size: 0.9rem; color: #2e6b7e; font-weight: bold; margin: -8px 0 14px 6px; }
+  
+  .map-actions { margin-top: 20px; }
+  .map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a73e8;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+  .map-link:hover { background: #1557b0; }
+  iframe {
+    width: 100%;
+    height: 400px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+  
+
+  .progress-wrap { margin: 18px 0 26px; }
+  .progress-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:.88rem; font-weight:bold; margin-bottom:8px; }
+  .progress-track { height:9px; background:#e4ebf0; border-radius:99px; overflow:hidden; }
+  #progressBar { height:100%; width:20%; background:var(--accent); border-radius:99px; transition:width .25s ease; }
+  .question-area { min-height:285px; }
+  .question-number { color:var(--accent); font-size:.78rem; font-weight:800; letter-spacing:.12em; margin-bottom:8px; }
+  .question-area h3 { color:var(--primary); font-size:1.35rem; margin:0 0 6px; }
+  .question-help { color:var(--muted); margin:0 0 20px; }
+  .answer-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .answer-option { background:#fff; border:1.5px solid var(--border); color:var(--text); text-align:left; padding:16px; min-height:88px; border-radius:12px; }
+  .answer-option:hover { border-color:var(--accent); background:var(--accent-light); }
+  .answer-option.selected { border:2px solid var(--accent); background:var(--accent-light); box-shadow:0 0 0 2px rgba(46,139,154,.10); }
+  .option-title { display:block; color:var(--primary); font-weight:800; margin-bottom:5px; }
+  .option-desc { display:block; color:var(--muted); font-size:.85rem; font-weight:normal; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .secondary-actions { margin-top:14px; }
+  @media(max-width:600px) { body{padding:12px}.panel{padding:20px}.question-area{min-height:340px}.btn-main,.btn-sub{min-width:100%} }
+
+
+  .answer-option.multi-selected { border:2px solid var(--accent); background:var(--accent-light); }
+  .choice-note { font-size:.84rem; color:var(--muted); margin:10px 0 0; }
+  .range-wrap { background:#f7fafc; border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .range-value { color:var(--primary); font-size:1.7rem; font-weight:800; margin-bottom:8px; }
+  .range-wrap input[type=range] { width:100%; accent-color:var(--accent); }
+  .range-labels { display:flex; justify-content:space-between; color:var(--muted); font-size:.78rem; }
+  .result-reasons { background:#f7fafc; border:1px solid var(--border); padding:16px; border-radius:12px; margin:16px 0; }
+  .result-reasons ul { margin:8px 0 0; padding-left:1.3rem; }
+
+
+  html { -webkit-text-size-adjust: 100%; }
+  button, a { touch-action: manipulation; }
+  .answer-option, .btn-main, .btn-sub, .map-link { -webkit-tap-highlight-color: transparent; }
+  .stop-title, .stop-meta, .question-help { overflow-wrap: anywhere; }
+
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    .container { width: 100%; }
+    header { padding: 22px 17px; border-radius: 13px; margin-bottom: 14px; }
+    header h1 { font-size: 1.22rem; line-height: 1.45; }
+    header p { font-size: .86rem; }
+    .panel { padding: 17px 13px; border-radius: 13px; margin-bottom: 14px; }
+    .panel h2 { font-size: 1.08rem; }
+    #questionLead { font-size: .9rem; }
+    .progress-wrap { margin: 14px 0 20px; }
+    .progress-meta { font-size: .8rem; }
+    .question-area { min-height: 0; }
+    .question-area h3 { font-size: 1.12rem; line-height: 1.5; }
+    .question-help { font-size: .88rem; margin-bottom: 14px; }
+    .answer-options { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .answer-option { width: 100%; min-height: 68px; padding: 13px 12px; border-radius: 11px; }
+    .option-title { font-size: .96rem; }
+    .option-desc { font-size: .82rem; line-height: 1.45; }
+    .btn-group { flex-direction: column; gap: 9px; margin-top: 12px; }
+    .btn-main, .btn-sub { width: 100%; min-width: 0; min-height: 50px; flex: none; padding: 14px 15px; font-size: .96rem; }
+    .secondary-actions { margin-top: 10px; }
+    .range-wrap { padding: 14px 12px; }
+    .range-value { font-size: 1.45rem; }
+    .range-wrap input[type=range] { min-height: 34px; }
+    .summary-box { padding: 15px 13px; margin-bottom: 16px; }
+    .summary-box h3 { font-size: 1.08rem; }
+    .badges { gap: 7px; }
+    .badge { padding: 5px 9px; font-size: .77rem; }
+    .result-reasons { padding: 13px; }
+    .timeline { padding-left: 19px; margin: 18px 0; }
+    .stop-card { padding: 14px 12px; margin-bottom: 13px; }
+    .stop-card::before { left: -27px; width: 13px; height: 13px; }
+    .stop-header { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .stop-title { font-size: 1rem; line-height: 1.45; }
+    .stop-meta { font-size: .78rem; }
+    .move-info { font-size: .82rem; margin: -5px 0 11px 2px; }
+    .map-actions { margin-top: 15px; }
+    .map-link { display: flex; width: 100%; justify-content: center; text-align: center; padding: 14px 12px; font-size: .9rem; line-height: 1.45; }
+    iframe { height: 250px; margin-top: 14px; }
+    .choice-note { font-size: .8rem; }
+  }
+
+  @media (min-width: 641px) and (max-width: 900px) {
+    body { padding: 16px; }
+    .panel { padding: 22px; }
+    .answer-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+
+  .type-card {
+    text-align: center;
+    margin: 0 0 16px;
+    padding: 22px 16px 20px;
+    border: 1px solid #f1d8e5;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff7fb 0%, #fffaf0 100%);
+  }
+  .type-emoji { font-size: 2rem; line-height: 1.3; margin-bottom: 5px; }
+  .type-label { color: #98758a; font-size: .82rem; font-weight: 700; letter-spacing: .06em; }
+  .type-name { color: #754d68; font-size: 1.35rem; font-weight: 800; margin: 5px 0 7px; }
+  .type-phrase { color: #755f6c; font-size: .96rem; line-height: 1.6; }
+  @media (max-width: 640px) {
+    .type-card { padding: 19px 12px 17px; margin-bottom: 13px; }
+    .type-name { font-size: 1.18rem; }
+    .type-phrase { font-size: .9rem; }
+  }
+
+
+  .admin-entry{position:fixed;right:14px;bottom:14px;z-index:50;background:#173f4d;color:#fff;border-radius:999px;padding:11px 16px;font-size:.88rem;box-shadow:0 4px 16px #0002}
+  .admin-overlay{position:fixed;inset:0;background:#102a33b8;z-index:100;display:none;overflow:auto;padding:14px}
+  .admin-shell{max-width:1180px;min-height:calc(100vh - 28px);margin:0 auto;background:#f7f9fa;border-radius:18px;padding:20px;box-shadow:0 12px 40px #0004;display:flex;flex-direction:column}
+  .admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 2px 14px;border-bottom:1px solid #dfe7e9}
+  .admin-top h2{margin:0;color:var(--primary)}.admin-note{color:var(--muted);font-size:.88rem}
+  .admin-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;flex:1;min-height:0}
+  .admin-sidebar{background:#fff;border:1px solid #e1e8ea;border-radius:14px;padding:12px;height:max-content;position:sticky;top:10px}
+  .admin-sidebar-label{font-size:.72rem;color:#77858a;font-weight:800;letter-spacing:.08em;padding:8px 10px}
+  .admin-nav{display:flex;flex-direction:column;gap:5px}.admin-nav button{background:transparent;color:#42545a;text-align:left;padding:11px 12px;border-radius:9px;font-size:.9rem}
+  .admin-nav button.active{background:#e8f1f1;color:var(--primary);font-weight:800}.admin-nav button:hover{background:#f0f5f5}
+  .admin-main{min-width:0;padding:14px 2px 80px}.admin-main-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .admin-main-head h3{margin:0;color:var(--primary);font-size:1.25rem}.admin-tabs{display:none}
+  .admin-section{border:1px solid #dfe7e9;border-radius:13px;padding:15px;margin:12px 0;background:#fff;box-shadow:0 2px 8px #173f4d08}
+  .admin-section h3{margin:0 0 12px;color:var(--primary);font-size:1rem}
+  .admin-field{display:block;margin:10px 0}.admin-field span{display:block;font-weight:700;font-size:.84rem;margin-bottom:5px;color:var(--primary)}
+  .admin-field input,.admin-field textarea,.admin-field select{width:100%;border:1px solid #cbd5df;border-radius:8px;padding:11px;font:inherit;background:#fff;color:#1f2933;box-sizing:border-box}
+  .admin-field textarea{min-height:68px;resize:vertical}.admin-option{background:#f5f8f9;border:1px solid #e8eef0;border-radius:10px;padding:10px;margin:9px 0}
+  .admin-actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;border-top:1px solid #e0e8e9;padding:12px 0 0;margin-top:auto;z-index:2}
+  .admin-actions button{flex:1;min-width:120px;font-size:.9rem;padding:12px}.admin-primary{background:var(--primary);color:#fff}.admin-danger{background:#fff0ef;color:#a3332c}
+  .admin-utility{background:#eef3f4;color:#28444b;padding:9px 12px}.admin-status{font-size:.8rem;color:#63747a;align-self:center;margin-right:auto}
+  .admin-drag-handle{cursor:grab;user-select:none;touch-action:none;color:#6b7b80;font-size:1.2rem;padding:4px 8px;border-radius:7px;background:#eaf0f1;display:inline-flex;align-items:center}
+  .admin-sortable{position:relative}.admin-sortable.dragging{opacity:.45;border:2px dashed var(--primary)}.admin-sortable.drop-target{outline:2px dashed var(--accent);outline-offset:2px}
+  .admin-preview{display:none;position:fixed;inset:0;background:#102a33c7;z-index:120;padding:16px;overflow:auto}.admin-preview-card{max-width:720px;margin:5vh auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0005}
+  .admin-preview-card h3{color:var(--primary)}.admin-preview-question{border:1px solid #dce6e8;border-radius:11px;padding:13px;margin:10px 0}.admin-preview-choice{background:#f2f7f7;border-radius:8px;padding:10px;margin:7px 0;font-size:.9rem}
+  @media(max-width:760px){.admin-overlay{padding:5px}.admin-shell{padding:12px;border-radius:13px;min-height:calc(100vh - 10px)}.admin-layout{grid-template-columns:1fr;gap:8px}.admin-sidebar{position:sticky;top:0;z-index:3;padding:8px}.admin-sidebar-label{display:none}.admin-nav{flex-direction:row;overflow-x:auto;gap:5px}.admin-nav button{white-space:nowrap;padding:10px;font-size:.82rem}.admin-main{padding:8px 0 105px}.admin-section{padding:12px}.admin-actions{position:fixed;left:5px;right:5px;bottom:5px;border-radius:12px;padding:8px;box-shadow:0 -4px 16px #0002;flex-wrap:wrap}.admin-actions button{min-width:0;padding:12px 8px;font-size:.82rem}.admin-status{width:100%;text-align:center}.admin-top{padding-bottom:10px}.admin-drag-handle{padding:8px 12px}}
+  @media(max-width:420px){.admin-actions button{flex:1 1 28%}.admin-top h2{font-size:1.1rem}}
+
+  /* スマートフォン管理画面の横書き・幅崩れ対策 */
+  @media (max-width: 760px) {
+    #adminOverlay, #adminOverlay * { writing-mode: horizontal-tb; }
+    #adminOverlay { width:100%; max-width:100vw; overflow-x:hidden; }
+    #adminOverlay .admin-shell { width:100%; max-width:100%; min-width:0; margin:0; padding:10px; overflow-x:hidden; }
+    #adminOverlay .admin-top { display:flex; flex-direction:row; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; min-width:0; }
+    #adminOverlay .admin-top > div { flex:1 1 180px; min-width:0; }
+    #adminOverlay .admin-top h2,
+    #adminOverlay .admin-top .admin-note,
+    #adminOverlay .admin-main-head,
+    #adminOverlay .admin-main-head h3,
+    #adminOverlay .admin-main-head p { max-width:100%; word-break:normal; overflow-wrap:anywhere; }
+    #adminOverlay .admin-layout { display:flex; flex-direction:column; width:100%; min-width:0; gap:8px; }
+    #adminOverlay .admin-sidebar { width:100%; min-width:0; max-width:100%; position:sticky; top:0; }
+    #adminOverlay .admin-nav { display:flex; flex-direction:row; flex-wrap:nowrap; width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; }
+    #adminOverlay .admin-nav button { display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; width:auto; min-width:max-content; max-width:none; white-space:nowrap; word-break:keep-all; overflow-wrap:normal; writing-mode:horizontal-tb; }
+    #adminOverlay .admin-main { width:100%; min-width:0; max-width:100%; overflow-x:hidden; }
+    #adminOverlay #adminContent,
+    #adminOverlay .admin-section,
+    #adminOverlay .admin-option,
+    #adminOverlay .admin-field { width:100%; min-width:0; max-width:100%; }
+    #adminOverlay .admin-section,
+    #adminOverlay .admin-option { overflow-wrap:anywhere; }
+    #adminOverlay .admin-field span { display:block; width:100%; white-space:normal; word-break:normal; overflow-wrap:anywhere; }
+    #adminOverlay .admin-field input,
+    #adminOverlay .admin-field textarea,
+    #adminOverlay .admin-field select { display:block; width:100%; min-width:0; max-width:100%; font-size:16px; }
+    #adminOverlay .admin-sortable > div:first-child { flex-wrap:wrap; min-width:0; }
+    #adminOverlay .admin-sortable h3 { min-width:0; word-break:normal; overflow-wrap:anywhere; }
+    #adminOverlay .admin-actions { display:flex; flex-direction:row; flex-wrap:wrap; width:auto; max-width:none; }
+    #adminOverlay .admin-actions button { flex:1 1 42%; min-width:0; max-width:100%; white-space:normal; word-break:keep-all; }
+    #adminOverlay .admin-status { flex:1 0 100%; }
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1 id="appTitle">🌺 沖縄本島中部 カテゴリ別コース診断・ルートプランナー</h1>
+    <p id="appSubtitle">全43スポットから回答に合わせて診断 ｜ 一問ずつ進むパーソナルコース提案</p>
+  </header>
+
+  
+  <div class="panel" id="diagnosisPanel">
+    <h2>🎯 あなたに合った沖縄中部コースを診断</h2>
+    <p id="questionLead">全16項目を一問ずつ診断。回答に合わせて質問内容とおすすめスポットの評価を変えます。</p>
+    <div class="progress-wrap" aria-label="診断の進捗">
+      <div class="progress-meta"><span id="progressText">質問 1 / 16</span><span id="progressPercent">8%</span></div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+    </div>
+    <div id="questionArea" class="question-area" aria-live="polite"></div>
+    <div class="btn-group">
+      <button type="button" class="btn-sub" id="btnBack" disabled>戻る</button>
+      <button type="button" class="btn-main" id="btnNext" disabled>回答して次へ →</button>
+    </div>
+    <div class="btn-group secondary-actions">
+      <button type="button" class="btn-sub" id="btnReset">最初からやり直す</button>
+    </div>
+  </div>
+  <div id="resultArea"></div>
+</div>
+<button type="button" class="admin-entry" id="openAdmin">⚙️ 管理者編集</button>
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-label="管理者編集画面">
+ <div class="admin-shell">
+  <div class="admin-top"><div><h2>⚙️ 管理者ダッシュボード</h2><p class="admin-note">診断アプリの質問・回答・タイプ・デザインを管理します。</p></div><button type="button" class="btn-sub" id="closeAdmin">閉じる ✕</button></div>
+  <div class="admin-layout">
+   <aside class="admin-sidebar"><div class="admin-sidebar-label">MENU</div><nav class="admin-nav" id="adminTabs"><button data-tab="home" class="active">⌂ ホーム</button><button data-tab="questions">☷ 質問・回答</button><button data-tab="types">✿ 診断タイプ</button><button data-tab="design">◐ 画面デザイン</button></nav></aside>
+   <main class="admin-main"><div class="admin-main-head"><div><h3 id="adminPageTitle">ホーム</h3><p class="admin-note" id="adminPageNote">編集する項目を左のメニューから選んでください。</p></div></div><div id="adminContent"></div></main>
+  </div>
+  <div class="admin-actions"><span class="admin-status" id="adminStatus">変更はまだ保存されていません</span><button type="button" class="admin-utility" id="undoAdmin" disabled>↶ 元に戻す</button><button type="button" class="admin-utility" id="redoAdmin" disabled>↷ やり直す</button><button type="button" class="btn-sub" id="previewAdmin">プレビュー</button><button type="button" class="admin-primary" id="saveAdmin">保存する</button></div>
+ </div>
+ <div class="admin-preview" id="adminPreview"><div class="admin-preview-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>👀 保存前プレビュー</h3><button type="button" class="btn-sub" id="closeAdminPreview">閉じる ✕</button></div><p class="admin-note">質問の順番・回答の表示内容を確認できます。プレビューだけでは保存されません。</p><div id="adminPreviewContent"></div></div></div>
+</div>
+
+<script>
+// 全43スポットデータ
+const SPOTS = [
+  { no: 1, area: "読谷村", cat: "文化・歴史", name: "やちむんの里", mapQuery: "やちむんの里 読谷村", lat: 26.4077, lng: 127.7540, stay: 60, tags: ["couple","friends","solo"], note: "伝統的な沖縄陶器（やちむん）の工房が集まるエリア" },
+  { no: 2, area: "読谷村", cat: "文化・歴史", name: "むらさきむら", mapQuery: "体験王国むら咲むら", lat: 26.4326, lng: 127.7214, stay: 90, tags: ["family","friends"], note: "琉球王朝の街並みを再現した体験型テーマパーク" },
+  { no: 3, area: "読谷村", cat: "文化・歴史", name: "青い漆器", mapQuery: "Gala青い海 読谷村", lat: 26.4255, lng: 127.7176, stay: 45, tags: ["couple","solo"], note: "琉球漆器の鑑賞や体験など" },
+  { no: 4, area: "読谷村", cat: "文化・歴史", name: "着物屋", mapQuery: "体験王国むら咲むら 琉装", lat: 26.4328, lng: 127.7216, stay: 60, tags: ["friends","couple"], note: "琉球衣装（琉装）の着付け体験・レンタルなど" },
+  { no: 5, area: "読谷村", cat: "自然・体験アクティビティ", name: "残波岬", mapQuery: "残波岬 読谷村", lat: 26.4415, lng: 127.7129, stay: 45, tags: ["couple","family","solo","friends"], note: "高さ約30mの断崖絶壁が続く景勝地" },
+  { no: 6, area: "読谷村", cat: "自然・体験アクティビティ", name: "サンゴ畑", mapQuery: "陸上のサンゴ礁 さんご畑 読谷村", lat: 26.4281, lng: 127.7188, stay: 50, tags: ["family","solo"], note: "陸上のサンゴ養殖見学・苗づくり体験施設" },
+  { no: 7, area: "読谷村", cat: "ショッピング・食", name: "お菓子御殿", mapQuery: "御菓子御殿 読谷本店", lat: 26.4348, lng: 127.7211, stay: 40, tags: ["family","friends","couple"], note: "元祖紅いもタルトの読谷本店" },
+  { no: 8, area: "読谷村", cat: "ショッピング・食", name: "バンタカフェ", mapQuery: "星野リゾート バンタカフェ", lat: 26.4184, lng: 127.7135, stay: 60, tags: ["couple","friends"], note: "星野リゾート運営の海辺の絶景カフェ" },
+
+  { no: 9, area: "北谷町", cat: "ショッピング・食", name: "アメリカンビレッジ", mapQuery: "美浜タウンリゾート・アメリカンビレッジ", lat: 26.3159, lng: 127.7540, stay: 90, tags: ["couple","friends","family"], note: "ショッピング・グルメ・エンタメが集まるリゾートタウン" },
+  { no: 10, area: "北谷町", cat: "自然・体験アクティビティ", name: "アラハビーチ", mapQuery: "アラハビーチ 北谷町", lat: 26.3065, lng: 127.7618, stay: 50, tags: ["couple","family","friends"], note: "マリンアクティビティや散歩が楽しめるビーチ" },
+  { no: 23, area: "北谷町", cat: "文化・歴史", name: "うちなぁ家", mapQuery: "うちなぁ家 北谷", lat: 26.3170, lng: 127.7565, stay: 50, tags: ["family","solo"], note: "沖縄の伝統的な古民家や食文化に触れられるスポット" },
+
+  { no: 11, area: "沖縄市", cat: "文化・歴史", name: "エイサー会館", mapQuery: "エイサー会館 沖縄市", lat: 26.3358, lng: 127.7988, stay: 50, tags: ["family","solo"], note: "沖縄の伝統芸能「エイサー」の歴史・文化を体験できる施設" },
+  { no: 12, area: "沖縄市", cat: "文化・歴史", name: "沖縄アリーナ", mapQuery: "沖縄アリーナ", lat: 26.3323, lng: 127.7852, stay: 60, tags: ["friends","family"], note: "スポーツや大型イベントが開催される多目的アリーナ" },
+  { no: 13, area: "沖縄市", cat: "自然・体験アクティビティ", name: "東南植物楽園", mapQuery: "東南植物楽園", lat: 26.3775, lng: 127.8076, stay: 80, tags: ["family","couple"], note: "熱帯・亜熱帯の植物や動物と触れ合える植物園" },
+  { no: 14, area: "沖縄市", cat: "ショッピング・食", name: "コザゲート通り", mapQuery: "コザゲート通り 沖縄市", lat: 26.3367, lng: 127.7963, stay: 50, tags: ["solo","friends"], note: "異国情緒あふれるコザのメインストリート" },
+  { no: 15, area: "沖縄市", cat: "ショッピング・食", name: "古着巡り（コザ・大山・北谷）", mapQuery: "パークアベニュー 沖縄市 古着", lat: 26.3362, lng: 127.7995, stay: 60, tags: ["friends","solo"], note: "コザ・宜野湾大山・北谷・浦添など中部各地に点在する古着ショップ" },
+
+  { no: 16, area: "うるま市", cat: "文化・歴史", name: "勝連城遺跡", mapQuery: "勝連城跡 うるま市", lat: 26.3305, lng: 127.8790, stay: 55, tags: ["solo","couple","family"], note: "世界遺産に登録されているグスク（城跡）" },
+  { no: 17, area: "うるま市", cat: "文化・歴史", name: "闘牛（石川多目的ドーム）", mapQuery: "石川多目的ドーム うるま市", lat: 26.4335, lng: 127.8260, stay: 70, tags: ["family","solo"], note: "石川多目的ドームなどで開催される伝統の沖縄闘牛" },
+  { no: 18, area: "うるま市", cat: "自然・体験アクティビティ", name: "ケーブ沖縄", mapQuery: "CAVE OKINAWA うるま市", lat: 26.4368, lng: 127.8124, stay: 45, tags: ["couple","family","friends"], note: "神秘的な鍾乳洞（CAVE OKINAWA）" },
+  { no: 19, area: "うるま市", cat: "自然・体験アクティビティ", name: "海中道路", mapQuery: "海中道路 うるま市", lat: 26.3317, lng: 127.9280, stay: 45, tags: ["couple","family","solo","friends"], note: "離島へと続く全長約4.7kmの絶景ドライブルート" },
+  { no: 20, area: "うるま市", cat: "自然・体験アクティビティ", name: "うるま離島（浜比嘉島・宮城島・伊計島）", mapQuery: "浜比嘉島 うるま市", lat: 26.3210, lng: 127.9570, stay: 75, tags: ["couple","solo"], note: "平安座島・宮城島・浜比嘉島・伊計島・津堅島など" },
+  { no: 21, area: "うるま市", cat: "ショッピング・食", name: "うるまるしぇ", mapQuery: "うるマルシェ", lat: 26.3578, lng: 127.8546, stay: 45, tags: ["family","solo","friends"], note: "地元農水産物や特産品が揃う産直市場・フードコート" },
+
+  { no: 22, area: "宜野湾市", cat: "文化・歴史", name: "普天間神宮", mapQuery: "普天満宮 宜野湾市", lat: 26.2934, lng: 127.7775, stay: 40, tags: ["solo","couple"], note: "琉球八社の一つ（普天満宮・洞穴の奥宮）" },
+  { no: 24, area: "宜野湾市", cat: "自然・体験アクティビティ", name: "トロピカルビーチ", mapQuery: "宜野湾トロピカルビーチ", lat: 26.2814, lng: 127.7318, stay: 55, tags: ["friends","family","couple"], note: "マリンスポーツやBBQが楽しめるビーチ" },
+  { no: 25, area: "宜野湾市", cat: "自然・体験アクティビティ", name: "コンベンションセンター", mapQuery: "沖縄コンベンションセンター", lat: 26.2797, lng: 127.7327, stay: 45, tags: ["friends","solo"], note: "展示会やコンサートが行われる大型複合施設" },
+  { no: 26, area: "宜野湾市", cat: "ショッピング・食", name: "ドン・キホーテ（宜野湾店）", mapQuery: "MEGAドン・キホーテ 宜野湾店", lat: 26.2764, lng: 127.7429, stay: 45, tags: ["friends","family"], note: "お土産や日用品が揃うディスカウントストア" },
+  { no: 27, area: "宜野湾市", cat: "ショッピング・食", name: "マンガ倉庫", mapQuery: "マンガ倉庫 浦添店", lat: 26.2662, lng: 127.7214, stay: 50, tags: ["friends","solo"], note: "古着・ホビー・沖縄土産などを扱う大型リユース店" },
+  { no: 28, area: "宜野湾市", cat: "自然・体験アクティビティ", name: "スポッチャ（宜野湾店）", mapQuery: "ラウンドワンスタジアム 沖縄・宜野湾店", lat: 26.2768, lng: 127.7314, stay: 90, tags: ["friends","family"], note: "ラウンドワン沖縄・宜野湾店内の屋内スポーツ・アミューズメント" },
+
+  { no: 29, area: "北中城村・中城村", cat: "文化・歴史", name: "中城城遺跡", mapQuery: "中城城跡", lat: 26.2835, lng: 127.7997, stay: 60, tags: ["solo","couple","family"], note: "世界遺産に登録されている美しい石積みのグスク" },
+  { no: 30, area: "北中城村・中城村", cat: "文化・歴史", name: "中村家", mapQuery: "中村家住宅 北中城村", lat: 26.2908, lng: 127.7972, stay: 40, tags: ["solo","family"], note: "戦前の沖縄の住居建築を今に伝える国指定重要文化財" },
+  { no: 31, area: "北中城村・中城村", cat: "文化・歴史", name: "ハンタ道", mapQuery: "ハンタ道 中城村", lat: 26.2801, lng: 127.7945, stay: 45, tags: ["solo"], note: "首里城と中城城を結ぶ歴史的な古道" },
+  { no: 32, area: "北中城村・中城村", cat: "ショッピング・食", name: "ライカム", mapQuery: "イオンモール沖縄ライカム", lat: 26.3145, lng: 127.7963, stay: 90, tags: ["family","friends","couple"], note: "イオンモール沖縄ライカム（大型リゾートモール）" },
+
+  { no: 33, area: "浦添市", cat: "ショッピング・食", name: "パルコ", mapQuery: "サンエー浦添西海岸 PARCO CITY", lat: 26.2625, lng: 127.6989, stay: 90, tags: ["couple","friends","family"], note: "サンエー浦添西海岸 PARCO CITY（大型商業施設）" },
+  { no: 34, area: "浦添市", cat: "ショッピング・食", name: "湊川外国人住宅街", mapQuery: "港川ステイツサイドタウン", lat: 26.2624, lng: 127.7152, stay: 75, tags: ["couple","friends"], note: "外人住宅を改装したカフェや雑貨店が集まるエリア" },
+
+  { no: 35, area: "西原町", cat: "自然・体験アクティビティ", name: "キラキラビーチ", mapQuery: "西原きらきらビーチ", lat: 26.2128, lng: 127.7712, stay: 55, tags: ["family","friends"], note: "西原きらきらビーチ（マリンアクティビティ・遊泳）" },
+  { no: 36, area: "西原町", cat: "自然・体験アクティビティ", name: "イルカ公園", mapQuery: "西原町 東崎公園 イルカ公園", lat: 26.2145, lng: 127.7705, stay: 45, tags: ["family"], note: "東崎公園内のイルカ型大型遊具がある公園" },
+  { no: 37, area: "西原町", cat: "ショッピング・食", name: "サンドムーンカフェ", mapQuery: "サンドムーンカフェ 西原", lat: 26.2225, lng: 127.7640, stay: 50, tags: ["couple","friends"], note: "西原町のカフェスポット" },
+
+  { no: 38, area: "嘉手納町", cat: "自然・体験アクティビティ", name: "比謝川", mapQuery: "比謝川 嘉手納町", lat: 26.3551, lng: 127.7475, stay: 75, tags: ["family","couple","solo"], note: "マングローブ林が広がる沖縄本島最大の流域面積を持つ川" },
+
+  { no: 39, area: "中部各地（共通）", cat: "ショッピング・食", name: "ブルーシール", mapQuery: "ブルーシール 牧港本店", lat: 26.2683, lng: 127.7248, stay: 30, tags: ["family","friends","couple","solo"], note: "沖縄定番のアイスクリーム専門店" },
+  { no: 40, area: "中部各地（共通）", cat: "ショッピング・食", name: "エンダー（A&W）", mapQuery: "A&W 牧港店", lat: 26.2698, lng: 127.7263, stay: 40, tags: ["family","friends","solo"], note: "A&W（日本初のファストフードレストラン）" },
+  { no: 41, area: "中部各地（共通）", cat: "ショッピング・食", name: "おしゃれなカフェ", mapQuery: "北谷 カフェ 海沿い", lat: 26.3250, lng: 127.7460, stay: 55, tags: ["couple","friends"], note: "中部エリア各地のカフェ巡り" },
+  { no: 42, area: "中部各地（共通）", cat: "ショッピング・食", name: "ベーカリー", mapQuery: "港川 ベーカリー ippe coppe", lat: 26.2628, lng: 127.7158, stay: 30, tags: ["couple","friends","solo"], note: "中部エリア各地のベーカリー" },
+  { no: 43, area: "中部各地（共通）", cat: "ショッピング・食", name: "島バナナ", mapQuery: "うるマルシェ 島バナナ", lat: 26.3578, lng: 127.8546, stay: 25, tags: ["family","solo"], note: "道の駅や直売所などで購入できる県産バナナ" }
+];
+
+const answers = {};
+let questionSequence = [];
+let currentIndex = 0;
+const MULTI_KEYS = new Set(['avoid']);
+
+let BASE_QUESTIONS = [
+ {key:'companion',title:'誰と沖縄中部を巡りますか？',help:'同行者に合わせて、スポットの相性や滞在のしやすさを評価します。',options:[
+  ['couple','💕 カップル・デート','景色や雰囲気、ゆったりした時間を重視'],['friends','✨ 友達同士','体験・写真・買い物などを一緒に楽しみたい'],['family','👨‍👩‍👧 家族・子ども連れ','幅広い年代で楽しめる場所を選びたい'],['solo','🚙 一人旅','自分のペースで散策やドライブを楽しみたい']]},
+ {key:'category',title:'今回の旅行で一番重視したいジャンルは？',help:'最も優先したいものを一つ選択。あとで細かい好みも確認します。',options:[
+  ['文化・歴史','🏯 文化・歴史','グスク、伝統文化、沖縄の歴史'],['自然・体験アクティビティ','🌊 自然・体験','海、絶景、自然、アクティビティ'],['ショッピング・食','🍴 ショッピング・食','カフェ、グルメ、買い物、街歩き'],['all','🌺 バランスよく','ジャンルを絞らず幅広く楽しむ']]},
+ {key:'detail',title:'その中でも、特に惹かれる楽しみ方は？',help:'最初の回答に合わせた質問です。',dynamic:true,options:[]},
+ {key:'atmosphere',title:'どんな雰囲気の場所が好きですか？',help:'スポットの雰囲気・過ごし方の相性を調整します。',options:[
+  ['quiet','🌿 静かで落ち着く','人混みを避けて景色や空間を楽しみたい'],['lively','🎉 賑やかで活気がある','人が集まる街や人気スポットが好き'],['photo','📸 景色・写真映え','印象的な景色や写真を撮れる場所が好き'],['local','🏝️ ローカル感・穴場','観光地らしさより地域の日常や個性を感じたい']]},
+ {key:'pace',title:'旅行中の過ごし方はどれに近いですか？',help:'滞在時間の配分やルートの詰め込み具合に反映します。',options:[
+  ['relaxed','☕ のんびり派','一か所でゆっくり過ごしたい'],['balanced','🚶 バランス派','観光と休憩をほどよく組み合わせたい'],['active','🏃 アクティブ派','短めの滞在でテンポよく巡りたい']]},
+ {key:'density',title:'何か所くらい巡りたいですか？',help:'希望時間内での訪問スポット数の目安にします。',options:[
+  ['few','2〜3か所をじっくり','移動を少なくして一つ一つを楽しみたい'],['some','3〜4か所','観光と移動のバランスを取りたい'],['many','4〜5か所','できるだけ多くの場所を巡りたい']]},
+ {key:'food',title:'食事・カフェはコースにどのくらい入れたいですか？',help:'食に関するスポットの優先度を調整します。',options:[
+  ['high','🍽️ しっかり楽しみたい','食事やカフェをコースの主役の一つにしたい'],['medium','🍦 休憩や軽食があれば十分','途中でカフェや軽食に寄れたらうれしい'],['low','🚫 食は優先しない','観光や体験を中心にしたい']]},
+ {key:'area',title:'特に巡りたいエリアはありますか？',help:'指定したエリアを優先します。おまかせも可能です。',options:[
+  ['any','🗺️ エリアはおまかせ','中部全域から相性の良いルートを選ぶ'],['読谷村','読谷村','やちむん・海辺・カフェなど'],['北谷町','北谷町','アメリカンビレッジ・ビーチなど'],['うるま市','うるま市','海中道路・離島・自然など'],['宜野湾市','宜野湾市','海辺・買い物・カフェなど'],['浦添市','浦添市','港川・PARCO CITYなど'],['沖縄市','沖縄市','コザ・文化・大型施設など'],['北中城村・中城村','北中城・中城','グスク・古民家・ライカムなど'],['西原町','西原町','ビーチ・カフェなど'],['嘉手納町','嘉手納町','比謝川など']]},
+ {key:'drive',title:'車での移動はどのくらいまで許容できますか？',help:'移動時間を抑えるか、遠めのスポットも候補に入れるかを調整します。',options:[
+  ['short','🚗 できるだけ短く','移動は片道・区間ごとに短い方が良い'],['normal','🚙 30分程度ならOK','魅力があれば多少の移動は大丈夫'],['long','🛣️ 遠くても行きたい','行きたい場所を優先し、移動距離はあまり気にしない']]},
+ {key:'avoid',title:'できれば避けたいジャンルはありますか？',help:'複数選択できます。選んだジャンルのスポットは候補から外します。',multi:true,options:[
+  ['文化・歴史','🏯 文化・歴史','史跡・文化施設など'],['自然・体験アクティビティ','🌊 自然・体験','ビーチ・自然・アクティビティなど'],['ショッピング・食','🛍️ ショッピング・食','買い物・カフェ・グルメなど']]},
+ {key:'month',title:'何月に観光する予定ですか？',help:'季節限定のイベント・闘牛などの候補判定に使います。',options:[
+  ['1','1月','冬'],['2','2月','冬'],['3','3月','春'],['4','4月','春'],['5','5月','春'],['6','6月','夏'],['7','7月','夏'],['8','8月','夏'],['9','9月','秋'],['10','10月','秋'],['11','11月','秋'],['12','12月','冬']]},
+ {key:'weather',title:'当日の天気は？',help:'雨天時の屋外スポットの扱いを調整します。',options:[
+  ['sunny','☀️ 晴れ','屋外・海辺のスポットも候補にする'],['cloudy','☁️ くもり','基本的に通常どおり候補にする'],['rain','🌧️ 雨','雨の日の条件を次の質問で指定する']]},
+ {key:'rainPolicy',title:'雨の場合、屋外アクティビティはどうしますか？',help:'雨を選んだ場合に反映します。晴れ・くもりの場合はこの設定は使いません。',options:[
+  ['exclude','🚫 屋外スポットをコースから除外','屋外の海・ビーチ・公園・川・離島などを候補から外す'],['allow','☔ 雨でも候補に残す','雨具などを使う前提で、屋外スポットも候補に残す']]},
+ {key:'arenaEvent',title:'沖縄アリーナのイベント開催状況は？',help:'開催予定を確認して選択してください。未確認・開催なしの場合はアリーナカフェ／キングス公式グッズショップに切り替えます。',options:[
+  ['yes','🏀 イベント開催あり','イベント観覧・会場周辺をコース候補にする'],['no','📅 イベント開催なし','カフェ／グッズショップに切り替える'],['unknown','❔ まだ確認していない','カフェ／グッズショップに切り替える']]},
+ {key:'bullfightEvent',title:'闘牛の開催予定はありますか？',help:'闘牛は開催日・季節によって実施状況が異なります。開催を確認できた場合だけコース候補にします。',options:[
+  ['yes','🐂 開催予定を確認した','闘牛を候補に含める'],['no','開催なし／時期が違う','闘牛を候補から外す'],['unknown','未確認','安全のため候補から外す']]},
+ {key:'duration',title:'観光に使える時間はどのくらいですか？',help:'1時間〜10時間まで、30分刻みで指定できます。移動時間もこの枠に含めて計算します。',range:true}
+];
+
+const DEFAULT_DETAIL_OPTIONS={
+ '文化・歴史':[['heritage','🏯 城跡・史跡めぐり','グスクや歴史的な場所をじっくり見たい'],['craft','🎨 伝統工芸・文化体験','やちむん、琉装、沖縄文化に触れたい'],['heritagefood','🏡 昔ながらの街並み・暮らし','古民家や地域の文化を知りたい']],
+ '自然・体験アクティビティ':[['ocean','🌊 海・ビーチ・絶景','海辺で景色を眺めたり、のんびりしたい'],['active','🛶 体験・アクティビティ','体を動かす体験や遊びを楽しみたい'],['green','🌿 森・植物・生き物・洞窟','自然環境や珍しい景観を楽しみたい']],
+ 'ショッピング・食':[['cafe','☕ カフェ・スイーツ','雰囲気の良いカフェや甘いものを楽しみたい'],['shopping','🛍️ 買い物・古着・雑貨','店を見て回ったり、掘り出し物を探したい'],['localfood','🍔 沖縄グルメ・ローカルフード','地元らしい食や定番グルメを楽しみたい']],
+ 'all':[['relax','🌴 景色と休憩を楽しむ','海辺やカフェなどでゆっくりしたい'],['variety','🚗 いろいろな体験をする','違うジャンルのスポットを組み合わせたい'],['hidden','🔎 地域ならではの発見','定番だけでなく文化や穴場も楽しみたい']]
+};
+let DETAIL_OPTIONS=JSON.parse(JSON.stringify(DEFAULT_DETAIL_OPTIONS));
+function detailOptions(){const c=answers.category;return (DETAIL_OPTIONS[c]||DETAIL_OPTIONS.all).map(x=>[...x]);}
+
+function buildQuestions(){
+ const qs=BASE_QUESTIONS.map(q=>({...q,options:q.dynamic?detailOptions():q.options}));
+ return qs;
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderQuestion(){
+ const q=questionSequence[currentIndex], selected=answers[q.key];
+ const area=document.getElementById('questionArea');
+ const isMulti=!!q.multi, isRange=!!q.range;
+ let body='';
+ if(isRange){
+  const val=Number(selected||300);
+  body=`<div class="range-wrap"><div class="range-value" id="durationValue">${Math.floor(val/60)}時間${val%60?val%60+'分':''}</div><input id="durationRange" type="range" min="60" max="600" step="30" value="${val}"><div class="range-labels"><span>1時間</span><span>5時間</span><span>10時間</span></div><p class="choice-note">※移動・滞在を含む全体の目安です。</p></div>`;
+ }else{
+  body=`<div class="answer-options">${q.options.map(([v,label,desc])=>{
+   const on=isMulti?(selected||[]).includes(v):selected===v;
+   return `<button type="button" class="answer-option ${on?(isMulti?'multi-selected':'selected'):''}" data-value="${esc(v)}" aria-pressed="${on}"><span class="option-title">${label}</span><span class="option-desc">${esc(desc)}</span></button>`;
+  }).join('')}</div>${isMulti?'<p class="choice-note">複数選択できます。選択しない場合はそのまま次へ進めます。</p>':''}`;
+ }
+ area.innerHTML=`<div class="question-number">QUESTION ${currentIndex+1} / ${questionSequence.length}</div><h3>${q.title}</h3><p class="question-help">${q.help}</p>${body}`;
+ if(isRange){
+  const slider=area.querySelector('#durationRange');
+  slider.addEventListener('input',()=>{answers.duration=Number(slider.value);const n=Number(slider.value);area.querySelector('#durationValue').textContent=`${Math.floor(n/60)}時間${n%60?n%60+'分':''}`;document.getElementById('btnNext').disabled=false;});
+  if(!answers.duration) answers.duration=300;
+ }else{
+  area.querySelectorAll('.answer-option').forEach(btn=>btn.addEventListener('click',()=>{
+   const v=btn.dataset.value;
+   if(isMulti){const a=answers[q.key]||[];answers[q.key]=a.includes(v)?a.filter(x=>x!==v):[...a,v];}
+   else answers[q.key]=v;
+   renderQuestion();
+  }));
+ }
+ document.getElementById('btnNext').disabled=isMulti?false:!(answers[q.key]!==undefined && answers[q.key]!=='' );
+ document.getElementById('progressText').textContent=`質問 ${currentIndex+1} / ${questionSequence.length}`;
+ document.getElementById('progressPercent').textContent=`${Math.round((currentIndex+1)/questionSequence.length*100)}%`;
+ document.getElementById('progressBar').style.width=`${(currentIndex+1)/questionSequence.length*100}%`;
+ document.getElementById('btnBack').disabled=currentIndex===0;
+ document.getElementById('btnNext').textContent=currentIndex===questionSequence.length-1?'診断結果を見る ✨':'回答して次へ →';
+}
+function startDiagnosis(){
+ runBackgroundValidation('diagnosis-start');
+ Object.keys(answers).forEach(k=>delete answers[k]);
+ questionSequence=buildQuestions();currentIndex=0;
+ document.getElementById('resultArea').innerHTML='';
+ renderQuestion();
+ document.getElementById('diagnosisPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function nextQuestion(){if(currentIndex===questionSequence.length-1){diagnoseCourse();return;}currentIndex++;if(questionSequence[currentIndex].key==='detail'){questionSequence[currentIndex].options=detailOptions();}renderQuestion();}
+function previousQuestion(){if(currentIndex>0){currentIndex--;renderQuestion();}}
+
+function estimateDriveMinutes(a,b){
+ const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;
+ const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+ const dist=2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.35;
+ return Math.max(7,Math.round((dist/28)*60+4));
+}
+function optimizeOrder(selected){
+ if(selected.length<=2)return selected;
+ const ordered=[selected[0]],rest=selected.slice(1);
+ while(rest.length){const last=ordered[ordered.length-1];let bi=0,bm=Infinity;rest.forEach((c,i)=>{const m=estimateDriveMinutes(last,c);if(m<bm){bm=m;bi=i;}});ordered.push(rest.splice(bi,1)[0]);}
+ return ordered;
+}
+function scoreSpot(s){
+ let score=0;const text=`${s.name} ${s.note} ${s.cat}`;
+ if(s.tags.includes(answers.companion))score+=18;
+ if(answers.category==='all'||s.cat===answers.category)score+=answers.category==='all'?12:32;
+ if(answers.area!=='any'&&s.area.includes(answers.area))score+=35;
+ if(s.area==='中部各地（共通）')score+=3;
+ const kw={
+  heritage:['城','歴史','神宮','古道','文化','史跡','家','会館'],craft:['やちむん','漆器','着物','琉装','体験','工房'],heritagefood:['家','通り','文化','会館'],
+  ocean:['海','ビーチ','岬','バンタ','離島'],active:['体験','アクティビティ','スポーツ','洞窟','闘牛','比謝川'],green:['植物','サンゴ','川','洞窟','岬','自然'],
+  cafe:['カフェ','ベーカリー','ブルーシール','お菓子','エンダー'],shopping:['古着','ライカム','パルコ','通り','マンガ倉庫','ショッピング'],localfood:['ブルーシール','エンダー','お菓子','うるまるしぇ','島バナナ'],
+  relax:['カフェ','ビーチ','岬','植物','海'],variety:['体験','スポッチャ','海中道路','離島','アクティビティ'],hidden:['文化','歴史','自然','体験','古着']
+ };
+ if((kw[answers.detail]||[]).some(w=>text.includes(w)))score+=25;
+ const atmos={quiet:['岬','植物','やちむん','古民家','ビーチ','神宮'],lively:['アメリカンビレッジ','ライカム','パルコ','スポッチャ','闘牛'],photo:['海','岬','カフェ','離島','城','ビーチ'],local:['コザ','古着','うるまるしぇ','比謝川','やちむん','古民家']};
+ if((atmos[answers.atmosphere]||[]).some(w=>text.includes(w)))score+=13;
+ if(answers.food==='high'&&s.cat==='ショッピング・食')score+=18;
+ if(answers.food==='medium'&&s.cat==='ショッピング・食')score+=7;
+ if(answers.food==='low'&&s.cat==='ショッピング・食')score-=12;
+ if(answers.pace==='relaxed')score+=s.stay>=60?12:0;
+ if(answers.pace==='active')score+=s.stay<=55?10:0;
+ if(answers.avoid?.includes(s.cat))score-=1000;
+ return score;
+}
+
+let DIAGNOSIS_TYPES = {
+  heritage: {name:'琉球ロマン探検隊', phrase:'昔ながらの沖縄に、きゅんとする旅。', emoji:'🏯'},
+  craft: {name:'沖縄文化のものづくり隊', phrase:'手しごとに触れて、旅の思い出を形に。', emoji:'🎨'},
+  heritagefood: {name:'うちなー街あるき名人', phrase:'路地の先にある、沖縄らしさを見つけよう。', emoji:'🏡'},
+  ocean: {name:'うちなー絶景ハンター', phrase:'青い海と風に癒やされる、ごほうび時間。', emoji:'🌊'},
+  active: {name:'わくわく体験アクティブ派', phrase:'気になることは全部やってみよう！', emoji:'🛶'},
+  green: {name:'自然と仲良し探検家', phrase:'緑と生きものに出会う、のんびり冒険。', emoji:'🌿'},
+  cafe: {name:'カフェと甘いもの巡り隊', phrase:'おいしい寄り道が、今日の主役。', emoji:'☕'},
+  shopping: {name:'掘り出しものハンター', phrase:'お気に入りとの出会いを探しに行こう。', emoji:'🛍️'},
+  localfood: {name:'沖縄グルメ満喫隊', phrase:'おなかも心も、うちなー気分！', emoji:'🍍'},
+  relax: {name:'ゆったり島時間タイプ', phrase:'予定を詰めすぎず、気ままに楽しもう。', emoji:'🌴'},
+  variety: {name:'よくばり沖縄ミックス派', phrase:'好きなことを少しずつ、ぜんぶ楽しもう！', emoji:'🌺'},
+  hidden: {name:'沖縄の穴場みつけ隊', phrase:'まだ知らない沖縄に、会いに行こう。', emoji:'🔎'}
+ };
+function getDiagnosisType(){
+ let key = answers.detail || 'variety';
+ if(!DIAGNOSIS_TYPES[key]) key = 'variety';
+ if(key === 'variety' || key === 'relax'){
+  if(answers.atmosphere === 'quiet') key = 'relax';
+  else if(answers.atmosphere === 'local') key = 'hidden';
+  else if(answers.atmosphere === 'photo') key = 'ocean';
+ }
+ return DIAGNOSIS_TYPES[key] || DIAGNOSIS_TYPES.variety;
+}
+
+function diagnoseCourse(){
+ const budget=Number(answers.duration||300),avoid=answers.avoid||[];
+ let available=SPOTS.filter(s=>!avoid.includes(s.cat));
+ // 闘牛は開催予定を確認できた場合のみ候補にする（季節・開催日が不明な場合は除外）
+ if(answers.bullfightEvent!=='yes') available=available.filter(s=>s.no!==17);
+ // 雨天時は利用者が除外を選んだ場合に屋外スポットを候補から外す
+ const outdoorIds=new Set([5,6,10,13,19,20,24,35,36,38]);
+ if(answers.weather==='rain' && answers.rainPolicy==='exclude') available=available.filter(s=>!outdoorIds.has(s.no));
+ // アリーナでイベントがない／未確認なら、施設そのものではなく代替スポットを候補にする
+ if(answers.arenaEvent!=='yes'){
+  available=available.filter(s=>s.no!==12);
+  available.push(
+   {no:112,area:'沖縄市',cat:'ショッピング・食',name:'アリーナカフェ',mapQuery:'沖縄アリーナ ARENA CAFE',lat:26.3323,lng:127.7852,stay:45,tags:['friends','family','couple'],note:'沖縄アリーナ周辺でカフェ休憩。営業状況は事前確認してください。'},
+   {no:113,area:'沖縄市',cat:'ショッピング・食',name:'琉球ゴールデンキングス グッズショップ',mapQuery:'沖縄アリーナ アリーナショップ 琉球ゴールデンキングス',lat:26.3323,lng:127.7852,stay:30,tags:['friends','family','solo'],note:'琉球ゴールデンキングスの公式グッズをチェック。営業日・営業時間は事前確認してください。'}
+  );
+ }
+ const candidates=available.map(s=>({...s,score:scoreSpot(s)})).sort((a,b)=>b.score-a.score);
+ let chosen=[];
+ const maxStops={few:3,some:4,many:5}[answers.density]||4;
+ const minStops=Math.min(maxStops,2);
+ let total=0;
+ function calc(list){let t=list.reduce((a,s)=>a+s.stay,0);for(let i=1;i<list.length;i++)t+=estimateDriveMinutes(list[i-1],list[i]);return t;}
+ chosen=optimizeOrder(chosen);total=calc(chosen);
+ for(const spot of candidates){
+  if(chosen.length>=maxStops)break;
+  const trial=optimizeOrder([...chosen,spot]);const t=calc(trial);
+  const maxLeg=trial.slice(1).reduce((m,x,i)=>Math.max(m,estimateDriveMinutes(trial[i],x)),0);
+  const legLimit=answers.drive==='short'?25:answers.drive==='normal'?40:Infinity;
+  if(t<=budget && maxLeg<=legLimit){chosen=trial;total=t;}
+ }
+ if(chosen.length===0){const first=candidates[0];if(first){chosen=[first];total=first.stay;}}
+ // 2地点確保を優先するが、時間枠を超える場合は無理に追加しない
+ for(const spot of candidates){if(chosen.length>=minStops)break;if(chosen.some(x=>x.no===spot.no))continue;const trial=optimizeOrder([...chosen,spot]);const t=calc(trial);const maxLeg=trial.slice(1).reduce((m,x,i)=>Math.max(m,estimateDriveMinutes(trial[i],x)),0);const legLimit=answers.drive==='short'?25:answers.drive==='normal'?40:Infinity;if(t<=budget&&maxLeg<=legLimit){chosen=trial;total=t;}}
+ const route=optimizeOrder(chosen);
+ if(!route.length){document.getElementById('resultArea').innerHTML='<div class="panel"><h2>条件に合うスポットがありません</h2><p>避けたいジャンルの選択を減らすか、最初から診断し直してください。</p><button type="button" class="btn-sub" id="btnNoRoute">回答を見直す</button></div>';document.getElementById('btnNoRoute').addEventListener('click',startDiagnosis);return;}
+ let stay=0,drive=0;const legs=[];
+ route.forEach((s,i)=>{stay+=s.stay;if(i){const m=estimateDriveMinutes(route[i-1],s);legs.push(m);drive+=m;}});
+ const fmt=m=>`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`;
+ const companion={couple:'カップル・デート',friends:'友達同士',family:'家族・子ども連れ',solo:'一人旅'};
+ const category={'文化・歴史':'文化・歴史','自然・体験アクティビティ':'自然・体験','ショッピング・食':'ショッピング・食',all:'バランス型'};
+ const detailLabel=questionSequence.find(q=>q.key==='detail').options.find(o=>o[0]===answers.detail)?.[1]||'';
+ const diagnosisType=getDiagnosisType();
+ const reasons=[`同行者：${companion[answers.companion]}`,`興味：${category[answers.category]}／${detailLabel}`,`雰囲気：${({quiet:'静かで落ち着く',lively:'賑やか',photo:'景色・写真映え',local:'ローカル感'})[answers.atmosphere]}`,`旅行ペース：${({relaxed:'のんびり',balanced:'バランス',active:'アクティブ'})[answers.pace]}`,`観光時間：${fmt(budget)}／希望スポット数：${maxStops}か所まで`,`時期・天気：${answers.month}月／${({sunny:'晴れ',cloudy:'くもり',rain:'雨'})[answers.weather]||'未選択'}`];
+ const waypoint=route.map(s=>encodeURIComponent(s.mapQuery)).join('/');
+ let out=`<div class="panel"><div class="type-card"><div class="type-emoji">${diagnosisType.emoji}</div><div class="type-label">あなたの沖縄おでかけタイプ</div><div class="type-name">${diagnosisType.name}</div><div class="type-phrase">${diagnosisType.phrase}</div></div><div class="summary-box"><h3>✨ あなたにぴったりの沖縄中部おすすめコース</h3><p><strong>診断タイプ：</strong>${companion[answers.companion]} × ${category[answers.category]}</p><p><strong>重視した楽しみ方：</strong>${detailLabel}</p><div class="badges"><span class="badge">🕒 所要目安：約${fmt(stay+drive)}</span><span class="badge">🚗 車移動：約${drive}分</span><span class="badge">📍 滞在：約${stay}分</span><span class="badge">🗺️ ${route.length}スポット</span></div></div>
+ <div class="result-reasons"><strong>🧭 診断で重視した条件</strong><ul>${reasons.map(x=>`<li>${x}</li>`).join('')}</ul>${avoid.length?`<p><strong>除外ジャンル：</strong>${avoid.join('、')}</p>`:''}<p><a href="https://okinawa-arena.jp/events/" target="_blank" rel="noopener">沖縄アリーナ公式イベント情報を確認 ↗</a>　<a href="https://www.okinawa-arena.jp/" target="_blank" rel="noopener">公式サイト ↗</a></p><p class="choice-note">※イベント開催状況・闘牛の開催予定は、選択した情報に基づいて反映しています。最新の開催・営業情報は公式情報で確認してください。</p></div><div class="timeline">`;
+ route.forEach((s,i)=>{out+=`<div class="stop-card"><div class="stop-header"><div class="stop-title">${i+1}. ${esc(s.name)}（${esc(s.area)}）</div><div class="stop-meta">${esc(s.cat)} ｜ 滞在目安：約${s.stay}分</div></div><p style="margin:8px 0 6px;font-size:.95rem;">${esc(s.note)}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}" target="_blank" rel="noopener" style="font-size:.88rem;color:#1a73e8;font-weight:bold;text-decoration:none;">📍 Googleマップで個別場所を確認</a></div>`;if(i<route.length-1)out+=`<div class="move-info">⬇️ 車で移動：目安 約${legs[i]}分</div>`;});
+ out+=`</div><div class="map-actions"><a class="map-link" href="https://www.google.com/maps/dir/${waypoint}" target="_blank" rel="noopener">🗺️ Googleマップで全ルートを開く</a></div><iframe loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(route[0].mapQuery)}&output=embed"></iframe>${total>budget?`<p class="choice-note">※選択した条件に合うスポットを優先した結果、所要時間が希望を超える場合があります。</p>`:''}<div class="btn-group"><button type="button" class="btn-sub" id="btnRetake">🔄 回答を変えてもう一度診断</button></div></div>`;
+ document.getElementById('resultArea').innerHTML=out;
+ document.getElementById('btnRetake').addEventListener('click',startDiagnosis);
+ document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+// バックグラウンド検証：画面にチェックボタンや結果欄を出さず、起動時・診断開始時・保存時に自動実行
+function runBackgroundValidation(context='runtime'){
+ const errors=[], warnings=[];
+ const requiredSpotFields=['no','area','cat','name','mapQuery','lat','lng','stay','tags','note'];
+ const ids=SPOTS.map(s=>s.no);
+ if(!Array.isArray(SPOTS)||SPOTS.length===0) errors.push('スポットデータが空、または配列ではありません');
+ SPOTS.forEach((spot,i)=>{
+  requiredSpotFields.forEach(k=>{if(spot[k]===undefined||spot[k]===null||spot[k]==='')errors.push(`スポット${i+1}: ${k}が未設定`);});
+  if(!Number.isFinite(Number(spot.lat))||!Number.isFinite(Number(spot.lng)))errors.push(`スポット${i+1}: 座標が不正`);
+  if(!Number.isFinite(Number(spot.stay))||Number(spot.stay)<=0)errors.push(`スポット${i+1}: 滞在時間が不正`);
+  if(!Array.isArray(spot.tags))warnings.push(`スポット${i+1}: tagsが配列ではありません`);
+ });
+ if(new Set(ids).size!==ids.length)errors.push('スポットIDが重複しています');
+ if(!Array.isArray(BASE_QUESTIONS)||BASE_QUESTIONS.length===0)errors.push('質問データがありません');
+ else{
+  const qkeys=BASE_QUESTIONS.map(q=>q.key);
+  const requiredQuestionKeys=DEFAULT_CONFIG?.questions?.map(q=>q.key)||[];
+  const missingQuestionKeys=requiredQuestionKeys.filter(k=>!qkeys.includes(k));
+  if(missingQuestionKeys.length)errors.push(`標準質問が不足しています: ${missingQuestionKeys.join(', ')}`);
+  if(new Set(qkeys).size!==qkeys.length)errors.push('質問キーが重複しています');
+  BASE_QUESTIONS.forEach((q,i)=>{
+   if(!q.key||!q.title)errors.push(`質問${i+1}: キーまたは質問文がありません`);
+   if(!q.dynamic&&!q.range&&(!Array.isArray(q.options)||!q.options.length))errors.push(`質問${i+1}: 回答選択肢がありません`);
+   if(q.options?.some(o=>!Array.isArray(o)||o.length<2||!o[0]||!o[1]))errors.push(`質問${i+1}: 回答選択肢の形式が不正です`);
+  });
+ }
+ ['文化・歴史','自然・体験アクティビティ','ショッピング・食','all'].forEach(k=>{
+  const opts=DETAIL_OPTIONS?.[k];
+  if(!Array.isArray(opts)||opts.length===0)errors.push(`楽しみ方の選択肢「${k}」がありません`);
+  else if(opts.some(o=>!Array.isArray(o)||o.length<2||!o[0]||!o[1]))errors.push(`楽しみ方「${k}」の選択肢データが不正です`);
+ });
+ const expectedTypes=['heritage','craft','heritagefood','ocean','active','green','cafe','shopping','localfood','relax','variety','hidden'];
+ expectedTypes.forEach(k=>{const t=DIAGNOSIS_TYPES?.[k];if(!t?.name||!t?.phrase||!t?.emoji)errors.push(`診断タイプ「${k}」の情報が不足しています`);});
+ if(errors.length||warnings.length){
+  const report={context,checkedAt:new Date().toISOString(),spotCount:SPOTS.length,questionCount:BASE_QUESTIONS.length,errors,warnings};
+  console[errors.length?'error':'warn']('[沖縄観光診断 自動データ検証]',report);
+  window.__okinawaValidationReport=report;
+  return false;
+ }
+ window.__okinawaValidationReport={context,checkedAt:new Date().toISOString(),spotCount:SPOTS.length,questionCount:BASE_QUESTIONS.length,errors:[],warnings:[]};
+ return true;
+}
+window.addEventListener('error',e=>console.error('[沖縄観光診断 自動バグ検知]',e.message,e.filename,e.lineno));
+window.addEventListener('unhandledrejection',e=>console.error('[沖縄観光診断 非同期エラー]',e.reason));
+
+// 管理者編集：設定はこのブラウザのlocalStorageに保存（端末・ブラウザ間では同期しません）
+const ADMIN_CONFIG_KEY='okinawaCourseAdminConfigV1';
+const ADMIN_FIXED_PIN='リュウゼミ';
+const DEFAULT_CONFIG={questions:JSON.parse(JSON.stringify(BASE_QUESTIONS)),detailOptions:JSON.parse(JSON.stringify(DETAIL_OPTIONS)),types:JSON.parse(JSON.stringify(DIAGNOSIS_TYPES)),design:{title:'🌺 沖縄本島中部 カテゴリ別コース診断・ルートプランナー',subtitle:'全43スポットから回答に合わせて診断 ｜ 一問ずつ進むパーソナルコース提案',primary:'#1e4e5f',accent:'#2e8b9a',background:'#f4f8fa'}};
+let adminDraft=null,adminTab='home',adminHistory=[],adminHistoryIndex=-1,adminFieldSnapshot=null,adminDirty=false,adminPointerDrag=null,adminPreviewIndex=0;
+const ADMIN_TAB_INFO={home:['ホーム','編集状況と管理メニュー'],questions:['質問・回答','質問文・回答候補を編集し、ドラッグで順番を変更できます。'],types:['診断タイプ','基本12タイプの名前・キャッチコピー・絵文字を編集します。'],design:['画面デザイン','アプリタイトル・説明文・テーマカラーを編集します。']};
+function clone(v){return JSON.parse(JSON.stringify(v));}
+function snapshotAdmin(){return clone(adminDraft);}
+function setAdminDirty(){adminDirty=true;const el=document.getElementById('adminStatus');if(el)el.textContent='● 未保存の変更があります';}
+function pushAdminHistory(before){const current=snapshotAdmin();if(adminHistoryIndex<0){adminHistory=[before||current];adminHistoryIndex=0;}else{adminHistory=adminHistory.slice(0,adminHistoryIndex+1);}if(JSON.stringify(adminHistory[adminHistory.length-1])!==JSON.stringify(current))adminHistory.push(current);if(adminHistory.length>60)adminHistory.shift();adminHistoryIndex=adminHistory.length-1;updateAdminHistoryButtons();}
+function updateAdminHistoryButtons(){const u=document.getElementById('undoAdmin'),r=document.getElementById('redoAdmin');if(u)u.disabled=adminHistoryIndex<0;if(r)r.disabled=adminHistoryIndex>=adminHistory.length-1;}
+function undoAdmin(){if(adminHistoryIndex<0)return;collectAdminFields();adminDraft=clone(adminHistory[adminHistoryIndex]);adminHistoryIndex--;adminDirty=true;renderAdminTab();updateAdminHistoryButtons();setAdminDirty();}
+function redoAdmin(){if(adminHistoryIndex+1>=adminHistory.length)return;collectAdminFields();adminHistoryIndex++;adminDraft=clone(adminHistory[adminHistoryIndex]);adminDirty=true;renderAdminTab();updateAdminHistoryButtons();setAdminDirty();}
+function loadAdminConfig(){
+ try{
+  const raw=localStorage.getItem(ADMIN_CONFIG_KEY);if(!raw)return;
+  const c=JSON.parse(raw);
+  if(Array.isArray(c.questions)){
+   // 旧版の保存データが11問など一部欠けていても、標準16問を復元する。
+   // 既存キーの編集内容は残し、未登録の標準質問だけ初期データから補完する。
+   const savedByKey=new Map(c.questions.filter(q=>q&&q.key).map(q=>[q.key,q]));
+   const defaults=DEFAULT_CONFIG.questions;
+   const merged=defaults.map(q=>savedByKey.has(q.key)?savedByKey.get(q.key):clone(q));
+   const defaultKeys=new Set(defaults.map(q=>q.key));
+   c.questions.filter(q=>q&&q.key&&!defaultKeys.has(q.key)).forEach(q=>merged.push(q));
+   BASE_QUESTIONS=merged;
+   if(c.questions.length!==merged.length){
+    console.info('[沖縄観光診断] 保存済み質問データを標準質問と照合し、不足分を復元しました。', {saved:c.questions.length, restored:merged.length});
+   }
+  }
+  if(c.detailOptions)DETAIL_OPTIONS=c.detailOptions;
+  if(c.types)DIAGNOSIS_TYPES=c.types;
+  if(c.design)applyDesign(c.design);
+ }catch(e){console.warn('保存設定の読み込みに失敗しました',e);}
+}
+function applyDesign(d){document.documentElement.style.setProperty('--primary',d.primary||'#1e4e5f');document.documentElement.style.setProperty('--accent',d.accent||'#2e8b9a');document.documentElement.style.setProperty('--bg',d.background||'#f4f8fa');document.getElementById('appTitle').textContent=d.title||DEFAULT_CONFIG.design.title;document.getElementById('appSubtitle').textContent=d.subtitle||DEFAULT_CONFIG.design.subtitle;}
+function openAdmin(){const entered=prompt('管理者パスワードを入力してください');if(entered===null)return;if(entered!==ADMIN_FIXED_PIN){alert('パスワードが違います。');return;}
+ adminDraft={questions:clone(BASE_QUESTIONS),detailOptions:clone(DETAIL_OPTIONS),types:clone(DIAGNOSIS_TYPES),design:{...DEFAULT_CONFIG.design,title:document.getElementById('appTitle').textContent,subtitle:document.getElementById('appSubtitle').textContent}};
+ const saved=localStorage.getItem(ADMIN_CONFIG_KEY);if(saved){try{const c=JSON.parse(saved);adminDraft={...adminDraft,...c};}catch(e){}}
+ adminHistory=[];adminHistoryIndex=-1;adminDirty=false;document.getElementById('adminStatus').textContent='変更はまだ保存されていません';document.getElementById('adminOverlay').style.display='block';renderAdminTab();updateAdminHistoryButtons();}
+function closeAdmin(){if(adminDirty&&!confirm('保存していない変更があります。閉じてもよろしいですか？'))return;document.getElementById('adminOverlay').style.display='none';}
+function field(label,value,attrs=''){return `<label class="admin-field"><span>${esc(label)}</span><input ${attrs} value="${esc(value??'')}"></label>`;}
+function textField(label,value,attrs=''){return `<label class="admin-field"><span>${esc(label)}</span><textarea ${attrs}>${esc(value??'')}</textarea></label>`;}
+function renderAdminTab(){
+ document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===adminTab));
+ const [title,note]=ADMIN_TAB_INFO[adminTab]||ADMIN_TAB_INFO.home;document.getElementById('adminPageTitle').textContent=title;document.getElementById('adminPageNote').textContent=note;
+ const root=document.getElementById('adminContent');let html='';
+ if(adminTab==='home'){
+  html+=`<div class="admin-section"><h3>編集状況</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"><div class="admin-option"><strong style="font-size:1.5rem">${adminDraft.questions.length}</strong><div>登録質問数</div></div><div class="admin-option"><strong style="font-size:1.5rem">${Object.keys(adminDraft.types).length}</strong><div>診断タイプ数</div></div><div class="admin-option"><strong style="font-size:1.5rem">${SPOTS.length}</strong><div>登録スポット数</div></div></div><p class="admin-note">左のメニューから編集したい項目を選択してください。質問・回答はカードをドラッグして並べ替えできます。</p></div><div class="admin-section"><h3>クイックアクセス</h3><button type="button" class="admin-primary" onclick="adminTab='questions';renderAdminTab()">質問・回答を編集する →</button> <button type="button" class="admin-danger" onclick="restoreAdmin()">初期設定に戻す</button></div>`;
+ }else if(adminTab==='questions'){
+  html+='<p class="admin-note">カード左上の ⠿ をドラッグして順番を変更できます。回答候補も同様に並び替え可能です。質問キー・回答値は診断ロジックに使うため自動管理されます。</p>';
+  adminDraft.questions.forEach((q,i)=>{html+=`<div class="admin-section admin-sortable" data-sort="question" data-index="${i}" draggable="true"><div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><span class="admin-drag-handle" aria-label="質問をドラッグして並び替え">⠿</span><h3 style="margin:0;flex:1">質問 ${i+1}</h3><span class="admin-note">${esc(q.key)}</span></div>${textField('質問文',q.title,`data-q="${i}" data-prop="title"`)}${textField('補足説明',q.help,`data-q="${i}" data-prop="help"`)}`;
+   if(q.options?.length){q.options.forEach((o,j)=>{html+=`<div class="admin-option admin-sortable" data-sort="option" data-qindex="${i}" data-index="${j}" draggable="true"><div style="display:flex;align-items:center;gap:8px"><span class="admin-drag-handle" aria-label="回答をドラッグして並び替え">⠿</span><strong>回答 ${j+1}</strong></div>${field('表示ラベル',o[1],`data-q="${i}" data-opt="${j}" data-col="1"`)}${field('説明',o[2],`data-q="${i}" data-opt="${j}" data-col="2"`)}<button type="button" class="admin-danger" data-remove-option="${i},${j}">回答を削除</button></div>`;});}
+   if(q.options){html+='<button type="button" class="admin-utility" data-add-option="'+i+'">＋ 回答を追加</button>';}
+   html+='</div>';});
+  html+='<div class="admin-section"><h3>楽しみ方の選択肢（ジャンル別）</h3><p class="admin-note">最初のジャンル質問に応じて表示される回答候補を編集します。</p>';
+  Object.entries(adminDraft.detailOptions).forEach(([cat,opts])=>{html+=`<h4>${esc(cat==='all'?'バランスよく':cat)}</h4>`;opts.forEach((o,j)=>{html+=`<div class="admin-option admin-sortable" data-sort="detail" data-cat="${esc(cat)}" data-index="${j}" draggable="true"><div style="display:flex;align-items:center;gap:8px"><span class="admin-drag-handle">⠿</span><strong>回答 ${j+1}</strong></div>${field('表示ラベル',o[1],`data-detailcat="${esc(cat)}" data-detailopt="${j}" data-col="1"`)}${field('説明',o[2],`data-detailcat="${esc(cat)}" data-detailopt="${j}" data-col="2"`)}<button type="button" class="admin-danger" data-remove-detail="${esc(cat)},${j}">回答を削除</button></div>`;});html+=`<button type="button" class="admin-utility" data-add-detail="${esc(cat)}">＋ ${esc(cat==='all'?'このジャンル':cat)}の回答を追加</button>`;});html+='</div>';
+ }else if(adminTab==='types'){
+  html+='<p class="admin-note">基本12タイプの名前・キャッチコピー・絵文字を編集できます。内部キーは変更されません。</p>';
+  Object.entries(adminDraft.types).forEach(([key,t])=>{html+=`<div class="admin-section"><h3>${esc(key)}</h3>${field('タイプ名',t.name,`data-type="${key}" data-prop="name"`)}${field('絵文字',t.emoji,`data-type="${key}" data-prop="emoji"`)}${textField('キャッチコピー',t.phrase,`data-type="${key}" data-prop="phrase"`)}</div>`;});
+ }else{
+  const d=adminDraft.design;html+='<p class="admin-note">タイトル・説明文・テーマカラーを変更できます。</p><div class="admin-section">'+field('アプリタイトル',d.title,'data-design="title"')+textField('サブタイトル',d.subtitle,'data-design="subtitle"')+field('メインカラー',d.primary,'type="color" data-design="primary"')+field('アクセントカラー',d.accent,'type="color" data-design="accent"')+field('背景色',d.background,'type="color" data-design="background"')+'</div>';
+ }
+ root.innerHTML=html;wireAdminDragAndActions();
+}
+function wireAdminDragAndActions(){const root=document.getElementById('adminContent');let dragging=null;
+ root.querySelectorAll('[data-sort]').forEach(card=>{card.addEventListener('dragstart',e=>{e.stopPropagation();dragging=card;e.dataTransfer.effectAllowed='move';card.classList.add('dragging');});card.addEventListener('dragend',()=>{card.classList.remove('dragging');root.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));});card.addEventListener('dragover',e=>{e.stopPropagation();if(!dragging||dragging===card||dragging.dataset.sort!==card.dataset.sort)return;if(dragging.dataset.sort==='option'&&dragging.dataset.qindex!==card.dataset.qindex)return;if(dragging.dataset.sort==='detail'&&dragging.dataset.cat!==card.dataset.cat)return;e.preventDefault();card.classList.add('drop-target');});card.addEventListener('dragleave',()=>card.classList.remove('drop-target'));card.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();card.classList.remove('drop-target');if(!dragging||dragging===card)return;collectAdminFields();const kind=card.dataset.sort,from=Number(dragging.dataset.index),to=Number(card.dataset.index);const arr=kind==='question'?adminDraft.questions:kind==='option'?adminDraft.questions[Number(card.dataset.qindex)].options:adminDraft.detailOptions[card.dataset.cat];const before=snapshotAdmin();const [item]=arr.splice(from,1);arr.splice(to,0,item);pushAdminHistory(before);setAdminDirty();renderAdminTab();});});
+ root.querySelectorAll('.admin-drag-handle').forEach(handle=>{handle.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const card=handle.closest('[data-sort]');if(!card)return;e.preventDefault();adminPointerDrag=card;card.classList.add('dragging');});});
+ root.querySelectorAll('[data-add-option]').forEach(b=>b.onclick=()=>addAdminOption(Number(b.dataset.addOption)));
+ root.querySelectorAll('[data-remove-option]').forEach(b=>b.onclick=()=>{const [qi,oi]=b.dataset.removeOption.split(',').map(Number);collectAdminFields();if(adminDraft.questions[qi].options.length<=1)return;const before=snapshotAdmin();adminDraft.questions[qi].options.splice(oi,1);pushAdminHistory(before);setAdminDirty();renderAdminTab();});
+ root.querySelectorAll('[data-add-detail]').forEach(b=>b.onclick=()=>changeDetailOption(b.dataset.addDetail,-1,0));
+ root.querySelectorAll('[data-remove-detail]').forEach(b=>b.onclick=()=>{const [cat,idx]=b.dataset.removeDetail.split(',');collectAdminFields();if(adminDraft.detailOptions[cat].length<=1)return;const before=snapshotAdmin();adminDraft.detailOptions[cat].splice(Number(idx),1);pushAdminHistory(before);setAdminDirty();renderAdminTab();});
+}
+function finishAdminPointerSort(e){if(!adminPointerDrag)return;const source=adminPointerDrag;adminPointerDrag=null;source.classList.remove('dragging');const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sort]');if(!target||target===source||target.dataset.sort!==source.dataset.sort)return;if(source.dataset.sort==='option'&&source.dataset.qindex!==target.dataset.qindex)return;if(source.dataset.sort==='detail'&&source.dataset.cat!==target.dataset.cat)return;collectAdminFields();const before=snapshotAdmin(),kind=source.dataset.sort,from=Number(source.dataset.index),to=Number(target.dataset.index);const arr=kind==='question'?adminDraft.questions:kind==='option'?adminDraft.questions[Number(source.dataset.qindex)].options:adminDraft.detailOptions[source.dataset.cat];const [item]=arr.splice(from,1);arr.splice(to,0,item);pushAdminHistory(before);setAdminDirty();renderAdminTab();}
+function changeDetailOption(cat,index,dir){collectAdminFields();const before=snapshotAdmin(),opts=adminDraft.detailOptions[cat];if(dir===0){if(index===-1)opts.push(['custom_'+cat+'_'+Date.now(),'新しい回答','説明を入力してください']);else{if(opts.length<=1)return;opts.splice(index,1);}}else{const ni=index+dir;if(ni<0||ni>=opts.length)return;[opts[index],opts[ni]]=[opts[ni],opts[index]];}pushAdminHistory(before);setAdminDirty();renderAdminTab();}
+function moveAdminQuestion(index,dir){collectAdminFields();const before=snapshotAdmin(),next=index+dir;if(next<0||next>=adminDraft.questions.length)return;[adminDraft.questions[index],adminDraft.questions[next]]=[adminDraft.questions[next],adminDraft.questions[index]];pushAdminHistory(before);setAdminDirty();renderAdminTab();}
+function changeAdminOption(qi,oi,dir){collectAdminFields();const before=snapshotAdmin(),opts=adminDraft.questions[qi].options;if(dir===0){if(opts.length<=1)return;opts.splice(oi,1);}else{const ni=oi+dir;if(ni<0||ni>=opts.length)return;[opts[oi],opts[ni]]=[opts[ni],opts[oi]];}pushAdminHistory(before);setAdminDirty();renderAdminTab();}
+function addAdminOption(qi){collectAdminFields();const before=snapshotAdmin(),q=adminDraft.questions[qi];if(!q.options)return;const value='custom_'+q.key+'_'+Date.now();q.options.push([value,'新しい回答','説明を入力してください']);pushAdminHistory(before);setAdminDirty();renderAdminTab();}
+function collectAdminFields(){if(!adminDraft)return;const root=document.getElementById('adminContent');if(!root)return;
+ root.querySelectorAll('[data-q][data-prop]').forEach(el=>adminDraft.questions[Number(el.dataset.q)][el.dataset.prop]=el.value);
+ root.querySelectorAll('[data-q][data-opt]').forEach(el=>adminDraft.questions[Number(el.dataset.q)].options[Number(el.dataset.opt)][Number(el.dataset.col)]=el.value);
+ root.querySelectorAll('[data-detailcat]').forEach(el=>adminDraft.detailOptions[el.dataset.detailcat][Number(el.dataset.detailopt)][Number(el.dataset.col)]=el.value);
+ root.querySelectorAll('[data-type]').forEach(el=>adminDraft.types[el.dataset.type][el.dataset.prop]=el.value);
+ root.querySelectorAll('[data-design]').forEach(el=>adminDraft.design[el.dataset.design]=el.value);
+}
+function wireAdminFieldHistory(){const root=document.getElementById('adminContent');root.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))adminFieldSnapshot=snapshotAdmin();});root.addEventListener('change',e=>{if(e.target.matches('input,textarea')){const before=adminFieldSnapshot;collectAdminFields();pushAdminHistory(before);setAdminDirty();adminFieldSnapshot=null;}});}
+function saveAdmin(){collectAdminFields();if(!confirm('現在の編集内容を保存しますか？'))return;BASE_QUESTIONS=clone(adminDraft.questions);DETAIL_OPTIONS=clone(adminDraft.detailOptions);DIAGNOSIS_TYPES=clone(adminDraft.types);applyDesign(adminDraft.design);localStorage.setItem(ADMIN_CONFIG_KEY,JSON.stringify(adminDraft));const valid=runBackgroundValidation('admin-save');adminDirty=false;document.getElementById('adminStatus').textContent='✓ 保存済み';alert(valid?'変更を保存しました。このブラウザでの診断に反映されます。':'変更を保存しましたが、データに問題が見つかりました。ブラウザの開発者コンソールに検証結果を記録しています。');startDiagnosis();}
+function renderAdminPreview(){const box=document.getElementById('adminPreviewContent'),q=adminDraft.questions[adminPreviewIndex];if(!q){box.innerHTML='<p>プレビューできる質問がありません。</p>';return;}let html=`<div class="admin-preview-question"><div class="admin-note">質問 ${adminPreviewIndex+1} / ${adminDraft.questions.length}</div><h3>${esc(q.title)}</h3><p class="admin-note">${esc(q.help||'')}</p>`;if(q.options?.length)q.options.forEach(o=>html+=`<div class="admin-preview-choice">${esc(o[1])}<div class="admin-note">${esc(o[2]||'')}</div></div>`);else html+='<p class="admin-note">回答は診断時に動的に表示されます。</p>';html+='</div><div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px"><button type="button" class="btn-sub" id="adminPreviewPrev" '+(adminPreviewIndex===0?'disabled':'')+'>← 前の質問</button><button type="button" class="btn-main" id="adminPreviewNext" '+(adminPreviewIndex===adminDraft.questions.length-1?'disabled':'')+'>次の質問 →</button></div>';box.innerHTML=html;document.getElementById('adminPreviewPrev')?.addEventListener('click',()=>{adminPreviewIndex=Math.max(0,adminPreviewIndex-1);renderAdminPreview();});document.getElementById('adminPreviewNext')?.addEventListener('click',()=>{adminPreviewIndex=Math.min(adminDraft.questions.length-1,adminPreviewIndex+1);renderAdminPreview();});}
+function previewAdmin(){collectAdminFields();adminPreviewIndex=0;renderAdminPreview();document.getElementById('adminPreview').style.display='block';}
+function restoreAdmin(){if(!confirm('編集内容を初期設定に戻しますか？'))return;const before=snapshotAdmin();localStorage.removeItem(ADMIN_CONFIG_KEY);BASE_QUESTIONS=clone(DEFAULT_CONFIG.questions);DETAIL_OPTIONS=clone(DEFAULT_CONFIG.detailOptions);DIAGNOSIS_TYPES=clone(DEFAULT_CONFIG.types);applyDesign(DEFAULT_CONFIG.design);adminDraft={questions:clone(BASE_QUESTIONS),detailOptions:clone(DETAIL_OPTIONS),types:clone(DIAGNOSIS_TYPES),design:clone(DEFAULT_CONFIG.design)};pushAdminHistory(before);setAdminDirty();renderAdminTab();startDiagnosis();alert('初期設定を読み込みました。保存する場合は「保存する」を押してください。');}
+
+window.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('btnNext').addEventListener('click',nextQuestion);
+ document.getElementById('btnBack').addEventListener('click',previousQuestion);
+ document.getElementById('btnReset').addEventListener('click',startDiagnosis);
+ document.getElementById('openAdmin').addEventListener('click',openAdmin);
+ document.getElementById('closeAdmin').addEventListener('click',closeAdmin);
+ document.getElementById('adminTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;collectAdminFields();adminTab=b.dataset.tab;renderAdminTab();});
+ document.getElementById('saveAdmin').addEventListener('click',saveAdmin);
+ document.getElementById('previewAdmin').addEventListener('click',previewAdmin);
+ document.getElementById('undoAdmin').addEventListener('click',undoAdmin);
+ document.getElementById('redoAdmin').addEventListener('click',redoAdmin);
+ document.getElementById('closeAdminPreview').addEventListener('click',()=>document.getElementById('adminPreview').style.display='none');
+ document.getElementById('adminPreview').addEventListener('click',e=>{if(e.target.id==='adminPreview')e.currentTarget.style.display='none';});
+ wireAdminFieldHistory();
+ document.addEventListener('pointerup',finishAdminPointerSort);
+ document.addEventListener('pointercancel',()=>{if(adminPointerDrag){adminPointerDrag.classList.remove('dragging');adminPointerDrag=null;}});
+ loadAdminConfig();
+ runBackgroundValidation('page-load');
+ startDiagnosis();
+});
+
+</script>
+</body>
+</html>
